@@ -1,0 +1,5 @@
+.env
+kubeconfig-*.yaml
+*.pem
+tmp/
+.devbox/

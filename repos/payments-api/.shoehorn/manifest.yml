@@ -1,0 +1,32 @@
+schemaVersion: 1
+service:
+  id: payments-api
+  name: Payments API
+  type: service
+  tier: critical
+description: Authorizes and captures card payments for checkout.
+owner:
+  - type: team
+    id: payments-team
+lifecycle: production
+tags:
+  - payments
+links:
+  - name: Repository
+    url: https://github.com/GITHUB_ORG/payments-api
+    icon: GitHub
+relations:
+  - type: calls
+    target: service:ledger
+  - type: writes_to
+    target: database:payments-db
+  - type: publishes_to
+    target: topic:payment-events
+integrations:
+  runbooks:
+    - title: Payments API is failing
+      path: docs/runbook.md
+      severity: critical
+docs:
+  readme:
+    path: README.md

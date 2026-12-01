@@ -1,0 +1,105 @@
+global:
+  domain: SHOEHORN_HOST
+  organization:
+    name: DevOps Toolkit
+    slug: devops-toolkit
+  trustedProxies: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+secret:
+  defaultName: shoehorn-credentials
+
+api:
+  env:
+    # Without it, the crawler finds no repositories even though the GitHub App is installed.
+    GITHUB_ORGANIZATIONS: GITHUB_ORG_NAME
+
+auth:
+  provider: keycloak
+  audience: shoehorn-web
+  keycloak:
+    url: https://KEYCLOAK_HOST
+    realm: shoehorn
+    clientId: shoehorn-web
+    clientSecretRef:
+      key: keycloak_client_secret
+    adminClientId: shoehorn-api
+    adminClientSecretRef:
+      key: keycloak_admin_client_secret
+  orgdata:
+    enabled: true
+    providers: ["keycloak"]
+    primaryProvider: keycloak
+  # Company login over MCP doesn't support Keycloak in 0.7.1 (the API refuses to
+  # start with "unsupported auth provider"). Agents use personal access tokens.
+  mcp:
+    enabled: false
+  github:
+    appId: "GITHUB_APP_ID"
+    installationId: "GITHUB_INSTALLATION_ID"
+  session:
+    jwtSecretRef:
+      key: jwt_secret
+    encryptionKeyRef:
+      key: auth_encryption_key
+    secretsEncryptionKeyRef:
+      key: secrets_encryption_key
+
+rbac:
+  roleAssignment:
+    tenantAdmin:
+      user: alice@example.com
+
+cloudProviders:
+  upcloud:
+    enabled: true
+    tokenSecretRef:
+      key: upcloud_token
+
+postgresql:
+  superuserPasswordSecretRef:
+    key: postgres_password
+  passwordSecretRef:
+    key: db_password
+
+valkey:
+  passwordSecretRef:
+    key: valkey_password
+
+meilisearch:
+  masterKeySecretRef:
+    key: meilisearch_master_key
+
+extraVolumes:
+  - name: github-private-key
+    secret:
+      secretName: shoehorn-credentials
+      items:
+        - key: github_app_private_key
+          path: private-key
+
+extraVolumeMounts:
+  - name: github-private-key
+    mountPath: /var/secrets/github
+    readOnly: true
+
+ingressRoute:
+  enabled: false
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+  tls:
+    - hosts:
+        - SHOEHORN_HOST
+      secretName: shoehorn-tls
+  hosts:
+    - host: SHOEHORN_HOST
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: web
+              port: 4173

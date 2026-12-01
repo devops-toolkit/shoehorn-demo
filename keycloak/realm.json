@@ -1,0 +1,133 @@
+{
+  "realm": "shoehorn",
+  "enabled": true,
+  "sslRequired": "external",
+  "groups": [
+    {
+      "name": "platform-team"
+    },
+    {
+      "name": "payments-team"
+    },
+    {
+      "name": "checkout-team"
+    },
+    {
+      "name": "messaging-team"
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@example.com",
+      "firstName": "Alice",
+      "lastName": "Platform",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ALICE_PASSWORD",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/platform-team"
+      ]
+    },
+    {
+      "username": "bob",
+      "email": "bob@example.com",
+      "firstName": "Bob",
+      "lastName": "Checkout",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "BOB_PASSWORD",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/checkout-team"
+      ]
+    },
+    {
+      "username": "service-account-shoehorn-api",
+      "enabled": true,
+      "serviceAccountClientId": "shoehorn-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-groups",
+          "query-users"
+        ]
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "shoehorn-web",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "WEB_CLIENT_SECRET",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://SHOEHORN_HOST/api/v1/auth/callback"
+      ],
+      "webOrigins": [
+        "https://SHOEHORN_HOST"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://SHOEHORN_HOST/logout"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "shoehorn-web",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "shoehorn-api",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "API_CLIENT_SECRET",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": [
+        "kc-admin-api",
+        "basic",
+        "profile",
+        "email",
+        "roles",
+        "web-origins",
+        "acr"
+      ]
+    }
+  ]
+}

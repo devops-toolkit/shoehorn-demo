@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-web
+  labels:
+    app.kubernetes.io/name: checkout-web
+    shoehorn.dev/service: checkout-web
+  annotations:
+    shoehorn.dev/entityFile: https://github.com/GITHUB_ORG/checkout-web/blob/main/.shoehorn/manifest.yml
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: checkout-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: checkout-web
+        shoehorn.dev/service: checkout-web
+    spec:
+      containers:
+        - name: checkout-web
+          image: traefik/whoami:v1.12.0
+          args: ["--port", "8080"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PAYMENTS_URL
+              value: http://payments-api.payments:8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-web
+spec:
+  selector:
+    app.kubernetes.io/name: checkout-web
+  ports:
+    - port: 8080
+      targetPort: 8080

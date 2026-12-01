@@ -1,0 +1,26 @@
+schemaVersion: 1
+service:
+  id: checkout-web
+  name: Checkout Web
+  type: frontend
+  tier: critical
+description: The checkout pages customers pay through.
+owner:
+  - type: team
+    id: checkout-team
+lifecycle: production
+links:
+  - name: Repository
+    url: https://github.com/GITHUB_ORG/checkout-web
+    icon: GitHub
+relations:
+  - type: calls
+    target: service:payments-api
+integrations:
+  runbooks:
+    - title: Checkout pages are down
+      path: docs/runbook.md
+      severity: critical
+docs:
+  readme:
+    path: README.md

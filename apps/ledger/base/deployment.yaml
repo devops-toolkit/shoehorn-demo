@@ -1,0 +1,41 @@
+# No resource requests or limits (on purpose).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  labels:
+    app.kubernetes.io/name: ledger
+    shoehorn.dev/service: ledger
+  annotations:
+    shoehorn.dev/entityFile: https://github.com/GITHUB_ORG/ledger/blob/main/.shoehorn/manifest.yml
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ledger
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ledger
+        shoehorn.dev/service: ledger
+    spec:
+      containers:
+        - name: ledger
+          image: traefik/whoami:v1.12.0
+          args: ["--port", "8080"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_HOST
+              value: payments-db.payments
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+spec:
+  selector:
+    app.kubernetes.io/name: ledger
+  ports:
+    - port: 8080
+      targetPort: 8080

@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: payments-db
+  labels:
+    app.kubernetes.io/name: payments-db
+    shoehorn.dev/service: payments-db
+  annotations:
+    shoehorn.dev/type: database
+    shoehorn.dev/entityFile: https://github.com/GITHUB_ORG/payments-api/blob/main/.shoehorn/payments-db.yml
+spec:
+  serviceName: payments-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payments-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: payments-db
+        shoehorn.dev/service: payments-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_PASSWORD
+              value: demo-only
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-db
+spec:
+  selector:
+    app.kubernetes.io/name: payments-db
+  ports:
+    - port: 5432
+      targetPort: 5432

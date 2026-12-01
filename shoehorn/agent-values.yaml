@@ -1,0 +1,4 @@
+agent:
+  gitops:
+    argocd:
+      enabled: true

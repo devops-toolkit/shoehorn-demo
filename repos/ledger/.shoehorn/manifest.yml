@@ -1,0 +1,21 @@
+schemaVersion: 1
+service:
+  id: ledger
+  name: Ledger
+  type: service
+  tier: high
+description: Records every payment transaction.
+owner:
+  - type: team
+    id: payments-team
+lifecycle: production
+links:
+  - name: Repository
+    url: https://github.com/GITHUB_ORG/ledger
+    icon: GitHub
+relations:
+  - type: writes_to
+    target: database:payments-db
+docs:
+  readme:
+    path: README.md

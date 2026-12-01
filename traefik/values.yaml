@@ -1,0 +1,11 @@
+service:
+  annotations:
+    # UpCloud's load balancer terminates TLS on 443 with its own certificate by
+    # default. TCP mode passes TLS through to Traefik and its Let's Encrypt certs.
+    service.beta.kubernetes.io/upcloud-load-balancer-config: |
+      {
+        "frontends": [
+          {"name": "web", "mode": "tcp"},
+          {"name": "websecure", "mode": "tcp"}
+        ]
+      }

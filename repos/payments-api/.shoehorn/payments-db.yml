@@ -1,0 +1,11 @@
+schemaVersion: 1
+service:
+  id: payments-db
+  name: Payments DB
+  type: database
+  tier: critical
+description: PostgreSQL database behind the Payments API and the Ledger.
+owner:
+  - type: team
+    id: payments-team
+lifecycle: production
