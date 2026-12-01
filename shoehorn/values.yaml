@@ -97,9 +97,23 @@ ingress:
   hosts:
     - host: SHOEHORN_HOST
       paths:
-        # The chart's standard Ingress routes /mcp to the API by itself, but not
-        # /api/v1. Without this, the UI hangs on "Preparing your workspace".
+        # The chart's standard Ingress doesn't route /api/v1 to the API (the UI hangs
+        # on "Preparing your workspace"). It does add /mcp and /.well-known as Exact
+        # paths, but Traefik ranks rules by length and the "/" prefix outranks them,
+        # so they're repeated here as prefixes.
         - path: /api/v1
+          pathType: Prefix
+          backend:
+            service:
+              name: api
+              port: 8080
+        - path: /mcp
+          pathType: Prefix
+          backend:
+            service:
+              name: api
+              port: 8080
+        - path: /.well-known
           pathType: Prefix
           backend:
             service:
