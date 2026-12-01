@@ -289,6 +289,8 @@ def create-service-repos [github_org: string] {
         rm --recursive --force $dir
         mkdir $dir
         ^cp -R $"repos/($service)/." $dir
+        # Kept as `shoehorn/` in this repo so Shoehorn's crawler doesn't index the templates.
+        mv $"($dir)/shoehorn" $"($dir)/.shoehorn"
         for file in (glob $"($dir)/**/*" --no-dir) {
             open --raw $file | str replace --all "GITHUB_ORG" $github_org | save --force $file
         }
