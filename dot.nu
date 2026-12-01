@@ -510,10 +510,15 @@ def install-argocd [cluster: string] {
 # One kubeconfig with a context per workload cluster, for the agent that uses kubectl.
 def --env merge-kubeconfigs [] {
 
+    # UpCloud names every kubeconfig user `kubernetes-admin`. Merged as they are,
+    # every context would end up with the first cluster's credentials.
     for cluster in $workload_clusters {
         let file = $"kubeconfig-($cluster).yaml"
-        let context = (kubectl --kubeconfig $file config current-context | str trim)
-        kubectl --kubeconfig $file config rename-context $context $cluster
+        (
+            yq --inplace
+                $".users[0].name = \"($cluster)\" | .contexts[0].context.user = \"($cluster)\" | .contexts[0].name = \"($cluster)\" | .current-context = \"($cluster)\""
+                $file
+        )
     }
 
     let files = ($workload_clusters | each {|c| $"($env.PWD)/kubeconfig-($c).yaml" } | str join ":")
