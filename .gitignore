@@ -3,3 +3,5 @@ kubeconfig-*.yaml
 *.pem
 tmp/
 .devbox/
+
+compare/out/
