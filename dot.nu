@@ -243,16 +243,25 @@ def create-clusters [] {
                 --ip-network $"address=($cluster.cidr),dhcp=true"
         )}
 
-        print $"Creating (ansi yellow_bold)($cluster.name)(ansi reset) in ($cluster.zone)..."
+        # Rerunning setup reuses clusters that already exist. UpCloud occasionally
+        # refuses a create ("Cluster dependencies creation failed"), so retry.
+        mut attempt = 1
+        while (cluster-state $cluster.name) == "" and $attempt <= 3 {
+            print $"Creating (ansi yellow_bold)($cluster.name)(ansi reset) in ($cluster.zone), attempt ($attempt)..."
+            do --ignore-errors {(
+                upctl kubernetes create --name $cluster.name --zone $cluster.zone
+                    --network $cluster.name
+                    --node-group $"count=($cluster.nodes),name=default,plan=($cluster.plan)"
+                    --version "1.36"
+                    --kubernetes-api-allow-ip "0.0.0.0/0"
+            )}
+            if (cluster-state $cluster.name) == "" { sleep 60sec }
+            $attempt = $attempt + 1
+        }
 
-        (
-            upctl kubernetes create --name $cluster.name --zone $cluster.zone
-                --network $cluster.name
-                --node-group $"count=($cluster.nodes),name=default,plan=($cluster.plan)"
-                --version "1.36"
-                --kubernetes-api-allow-ip "0.0.0.0/0"
-                --wait=all
-        )
+        while (cluster-state $cluster.name) != "running" { sleep 30sec }
+        while (upctl kubernetes node-group show $cluster.name --name default --output json
+            | from json | get state) != "running" { sleep 30sec }
 
         (
             upctl kubernetes config $cluster.name --output yaml
@@ -261,6 +270,11 @@ def create-clusters [] {
 
     } | ignore
 
+}
+
+def cluster-state [name: string] {
+    upctl kubernetes list --output json | from json
+        | where name == $name | get --optional 0.state | default ""
 }
 
 def create-service-repos [github_org: string] {
