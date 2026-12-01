@@ -97,6 +97,14 @@ ingress:
   hosts:
     - host: SHOEHORN_HOST
       paths:
+        # The chart's standard Ingress routes /mcp to the API by itself, but not
+        # /api/v1. Without this, the UI hangs on "Preparing your workspace".
+        - path: /api/v1
+          pathType: Prefix
+          backend:
+            service:
+              name: api
+              port: 8080
         - path: /
           pathType: Prefix
           backend:
